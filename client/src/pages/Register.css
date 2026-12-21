@@ -1,0 +1,129 @@
+
+.register-container {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: #F6FAF6;
+}
+
+.register-form {
+  width: 100%;
+  max-width: 440px;
+  padding: 38px;
+  background: #FFFFFF;
+  border-radius: 14px;
+  border: 1px solid #DCE9DF;
+  box-shadow: 0 8px 28px rgba(23, 107, 56, 0.09);
+}
+
+.register-form h2 {
+  margin-bottom: 8px;
+  color: #176B38;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.register-form > p {
+  margin-bottom: 28px;
+  color: #647568;
+  text-align: center;
+  font-size: 14px;
+}
+
+.register-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: #26352B;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.register-form input {
+  width: 100%;
+  padding: 13px 14px;
+  margin-bottom: 20px;
+  border: 1px solid #CBDACD;
+  border-radius: 7px;
+  outline: none;
+  background: #FFFFFF;
+  color: #26352B;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.register-form input:focus {
+  border-color: #176B38;
+  box-shadow: 0 0 0 3px rgba(23, 107, 56, 0.12);
+}
+
+.register-form input::placeholder {
+  color: #94A39A;
+}
+
+.register-form button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 7px;
+  background: #176B38;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.register-form button:hover {
+  background: #10552C;
+}
+
+.register-form .login-link {
+  margin-top: 22px;
+  margin-bottom: 0;
+  color: #647568;
+  text-align: center;
+  font-size: 14px;
+}
+
+.register-form .login-link a {
+  color: #176B38;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.register-form .login-link a:hover {
+  text-decoration: underline;
+}
+
+.register-form .error-message {
+  padding: 10px;
+  margin-bottom: 18px;
+  border-radius: 6px;
+  background: #FEF2F2;
+  color: #DC2626;
+  font-size: 13px;
+}
+
+.register-form .success-message {
+  padding: 10px;
+  margin-bottom: 18px;
+  border-radius: 6px;
+  background: #F0FDF4;
+  color: #15803D;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .register-form {
+    padding: 26px 20px;
+  }
+
+  .register-form h2 {
+    font-size: 24px;
+  }
+}

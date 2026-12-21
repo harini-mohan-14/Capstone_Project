@@ -1,0 +1,120 @@
+
+.login-container {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 35px 20px;
+
+  /* Show the global background image */
+  background: linear-gradient(
+    135deg,
+    rgba(239, 250, 241, 0.45),
+    rgba(255, 255, 255, 0.45)
+  );
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 38px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e0eee3;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(30, 100, 55, 0.10);
+}
+
+.login-icon {
+  text-align: center;
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.login-card h2 {
+  color: #176b38;
+  font-size: 30px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.login-subtitle {
+  color: #64748b;
+  text-align: center;
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+
+.login-card label {
+  display: block;
+  color: #26352b;
+  font-weight: 600;
+  margin: 17px 0 8px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #cbdccf;
+  border-radius: 9px;
+  outline: none;
+  background: #fbfefb;
+  color: #26352b;
+}
+
+.login-card input:focus {
+  border-color: #27934d;
+  box-shadow: 0 0 0 3px rgba(39, 147, 77, 0.12);
+}
+
+.login-card button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 9px;
+  background: #238344;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-card button:hover {
+  background: #176b38;
+}
+
+.login-card button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.register-link {
+  text-align: center;
+  margin-top: 22px;
+  color: #64748b;
+}
+
+.register-link a {
+  color: #238344;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
+}
+
+.error-message {
+  color: #dc2626;
+  background: #fef2f2;
+  padding: 10px;
+  border-radius: 7px;
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 26px 20px;
+  }
+}

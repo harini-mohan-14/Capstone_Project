@@ -1,0 +1,377 @@
+
+.admin-dashboard {
+  min-height: calc(100vh - 70px);
+  padding: 35px 5%;
+  background: rgba(255, 255, 255, 0.20);
+}
+
+.admin-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.admin-icon {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+.admin-heading h2 {
+  color: #176b38;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.admin-heading p {
+  color: #64748b;
+}
+
+.dashboard-cards {
+  max-width: 1100px;
+  margin: 0 auto 35px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.dashboard-card {
+  padding: 23px 15px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e0eee3;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 7px 22px rgba(30, 100, 55, 0.07);
+}
+
+.dashboard-card > span {
+  font-size: 30px;
+}
+
+.dashboard-card h3 {
+  color: #475569;
+  font-size: 15px;
+  margin: 10px 0;
+}
+
+.dashboard-card p {
+  color: #176b38;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.reports-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 25px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e0eee3;
+  border-radius: 15px;
+  box-shadow: 0 7px 22px rgba(30, 100, 55, 0.07);
+}
+
+.feedback-section {
+  max-width: 1100px;
+  margin: 25px auto 0;
+  padding: 25px;
+  border: 1px solid #e0eee3;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 7px 22px rgba(30, 100, 55, 0.07);
+}
+
+.feedback-section > h3 {
+  margin-bottom: 20px;
+  color: #176b38;
+  font-size: 23px;
+}
+
+.admin-feedback-table-wrapper {
+  overflow-x: auto;
+}
+
+.admin-feedback-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #475569;
+  text-align: left;
+}
+
+.admin-feedback-table th,
+.admin-feedback-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e0eee3;
+  vertical-align: top;
+}
+
+.admin-feedback-table th {
+  background: #f1faf2;
+  color: #26352b;
+  font-weight: 700;
+}
+
+.admin-feedback-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #b7791f;
+  white-space: nowrap;
+}
+
+.admin-feedback-comment {
+  min-width: 220px;
+  max-width: 400px;
+  overflow-wrap: anywhere;
+}
+
+.reports-section > h3 {
+  color: #176b38;
+  font-size: 23px;
+  margin-bottom: 20px;
+}
+
+.filter-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.filter-container label,
+.admin-report-card label {
+  color: #26352b;
+  font-weight: 600;
+}
+
+.filter-container select,
+.admin-report-card select {
+  padding: 10px 13px;
+  border: 1px solid #cbdccf;
+  border-radius: 8px;
+  background: #fbfefb;
+  color: #26352b;
+}
+
+.admin-reports-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-report-card {
+  padding: 20px;
+  border: 1px solid #e0eee3;
+  border-radius: 12px;
+  background: rgba(250, 255, 250, 0.96);
+}
+
+.admin-report-card h4 {
+  color: #176b38;
+  font-size: 20px;
+  margin-bottom: 13px;
+}
+
+.admin-report-card p {
+  color: #475569;
+  line-height: 1.6;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-report-card strong {
+  color: #26352b;
+}
+
+.admin-status {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-status.reported {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.admin-status.in-progress {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.admin-status.collected {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.admin-report-card > label {
+  display: block;
+  margin: 15px 0 7px;
+}
+
+.admin-report-card > select {
+  width: 100%;
+}
+
+.collection-schedule-controls {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid #e0eee3;
+  border-radius: 10px;
+  background: #f7fcf8;
+}
+
+.collection-schedule-controls h5 {
+  margin: 0;
+  color: #176b38;
+  font-size: 16px;
+}
+
+.collection-schedule-controls p {
+  margin: 0;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.collection-schedule-controls label {
+  color: #26352b;
+  font-weight: 600;
+}
+
+.collection-schedule-controls input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbdccf;
+  border-radius: 8px;
+  background: white;
+  color: #26352b;
+  font: inherit;
+}
+
+.schedule-save-button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #238344;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.schedule-save-button:hover {
+  background: #176b38;
+}
+
+.schedule-save-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.schedule-feedback {
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.schedule-feedback-saving {
+  background: #eef4ef;
+  color: #526357;
+}
+
+.schedule-feedback-success {
+  background: #f0fdf4;
+  color: #176b38;
+}
+
+.schedule-feedback-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.schedule-success-message {
+  max-width: 900px;
+  margin: 15px auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #176b38;
+  text-align: center;
+}
+
+.admin-delete-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-delete-button:hover {
+  background: #fecaca;
+}
+
+.error-message {
+  max-width: 900px;
+  margin: 15px auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  text-align: center;
+}
+
+.loading-message,
+.empty-admin-reports {
+  color: #64748b;
+  text-align: center;
+  padding: 20px;
+}
+
+@media (max-width: 850px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-reports-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .admin-dashboard {
+    padding: 25px 15px;
+  }
+
+  .dashboard-cards {
+    gap: 10px;
+  }
+
+  .dashboard-card {
+    padding: 18px 10px;
+  }
+
+  .reports-section {
+    padding: 17px;
+  }
+
+  .collection-schedule-controls {
+    padding: 12px;
+  }
+
+  .feedback-section {
+    padding: 17px;
+  }
+
+  .filter-container {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

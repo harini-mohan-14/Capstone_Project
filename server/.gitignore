@@ -1,0 +1,38 @@
+# Environment variables and secrets
+.env
+.env.*
+
+# Credential files and private keys
+*credential*
+*Credential*
+*secret*
+*Secret*
+*password*
+*Password*
+*.pem
+*.key
+*.p12
+*.pfx
+*.p7b
+*.p7c
+*.p7s
+*.crt
+*.der
+*.jks
+*.keystore
+*.ppk
+*.jwk
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.local
