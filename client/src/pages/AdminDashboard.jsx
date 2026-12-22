@@ -6,7 +6,9 @@ function formatFeedbackDate(value) {
   if (!value) return 'Date unavailable';
 
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString();
+  return Number.isNaN(date.getTime())
+    ? 'Date unavailable'
+    : date.toLocaleString();
 }
 
 function formatDateTimeLocal(value) {
@@ -38,15 +40,22 @@ function AdminDashboard() {
     const loadReports = async () => {
       try {
         const token = sessionStorage.getItem('token');
-        const response = await fetch('http://localhost:5000/api/reports', {
-          headers: {
-            Authorization: `Bearer ${token}`
+
+        const response = await fetch(
+          'https://smart-waste-backend-l5us.onrender.com/api/reports',
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
           }
-        });
+        );
+
         const data = await response.json();
 
         if (!response.ok) {
-          if (active) setError(data.message || 'Unable to load reports');
+          if (active) {
+            setError(data.message || 'Unable to load reports');
+          }
           return;
         }
 
@@ -72,18 +81,22 @@ function AdminDashboard() {
     const fetchFeedback = async () => {
       try {
         const token = sessionStorage.getItem('token');
+
         const response = await fetch(
-          'http://localhost:5000/api/collection-feedback/admin',
+          'https://smart-waste-backend-l5us.onrender.com/api/collection-feedback/admin',
           {
             headers: {
               Authorization: `Bearer ${token}`
             }
           }
         );
+
         const data = await response.json();
 
         if (!response.ok) {
-          setFeedbackError(data.message || 'Unable to load user feedback');
+          setFeedbackError(
+            data.message || 'Unable to load user feedback'
+          );
           return;
         }
 
@@ -104,6 +117,7 @@ function AdminDashboard() {
       ...previousValues,
       [reportId]: value
     }));
+
     setScheduleFeedback((previousFeedback) => ({
       ...previousFeedback,
       [reportId]: null
@@ -113,6 +127,7 @@ function AdminDashboard() {
   const handleScheduleSave = async (report) => {
     const localDateTime = scheduleValues[report._id]
       ?? formatDateTimeLocal(report.collectionScheduledAt);
+
     const scheduledDate = new Date(localDateTime);
 
     if (!localDateTime || Number.isNaN(scheduledDate.getTime())) {
@@ -141,21 +156,26 @@ function AdminDashboard() {
       ...previousFeedback,
       [report._id]: null
     }));
+
     setSavingScheduleId(report._id);
 
     try {
       const token = sessionStorage.getItem('token');
+
       const response = await fetch(
-        `http://localhost:5000/api/reports/${report._id}/schedule`,
+        `https://smart-waste-backend-l5us.onrender.com/api/reports/${report._id}/schedule`,
         {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`
           },
-          body: JSON.stringify({ scheduledAt: scheduledDate.toISOString() })
+          body: JSON.stringify({
+            scheduledAt: scheduledDate.toISOString()
+          })
         }
       );
+
       const data = await response.json();
 
       if (!response.ok) {
@@ -163,7 +183,8 @@ function AdminDashboard() {
           ...previousFeedback,
           [report._id]: {
             type: 'error',
-            message: data.message || 'Unable to save collection schedule'
+            message:
+              data.message || 'Unable to save collection schedule'
           }
         }));
         return;
@@ -174,7 +195,8 @@ function AdminDashboard() {
           ...previousFeedback,
           [report._id]: {
             type: 'error',
-            message: 'The server did not confirm the saved collection schedule.'
+            message:
+              'The server did not confirm the saved collection schedule.'
           }
         }));
         return;
@@ -187,10 +209,14 @@ function AdminDashboard() {
             : item
         )
       );
+
       setScheduleValues((previousValues) => ({
         ...previousValues,
-        [report._id]: formatDateTimeLocal(data.report.collectionScheduledAt)
+        [report._id]: formatDateTimeLocal(
+          data.report.collectionScheduledAt
+        )
       }));
+
       setScheduleFeedback((previousFeedback) => ({
         ...previousFeedback,
         [report._id]: {
@@ -216,7 +242,7 @@ function AdminDashboard() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `http://localhost:5000/api/reports/${id}/status`,
+        `https://smart-waste-backend-l5us.onrender.com/api/reports/${id}/status`,
         {
           method: 'PATCH',
           headers: {
@@ -257,7 +283,7 @@ function AdminDashboard() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `http://localhost:5000/api/reports/${id}`,
+        `https://smart-waste-backend-l5us.onrender.com/api/reports/${id}`,
         {
           method: 'DELETE',
           headers: {
@@ -332,6 +358,7 @@ function AdminDashboard() {
 
         <div className="filter-container">
           <label htmlFor="status-filter">Filter by Status:</label>
+
           <select
             id="status-filter"
             value={filter}
@@ -357,9 +384,17 @@ function AdminDashboard() {
             <div className="admin-report-card" key={report._id}>
               <h4>{report.area}</h4>
 
-              <p><strong>Landmark:</strong> {report.landmark}</p>
-              <p><strong>Description:</strong> {report.description}</p>
-              <p><strong>Waste Type:</strong> {report.wasteType}</p>
+              <p>
+                <strong>Landmark:</strong> {report.landmark}
+              </p>
+
+              <p>
+                <strong>Description:</strong> {report.description}
+              </p>
+
+              <p>
+                <strong>Waste Type:</strong> {report.wasteType}
+              </p>
 
               <p>
                 <strong>Reported By:</strong>{' '}
@@ -368,6 +403,7 @@ function AdminDashboard() {
 
               <p className="admin-status-line">
                 <strong>Status:</strong>
+
                 <span
                   className={`admin-status ${report.status
                     .toLowerCase()
@@ -378,6 +414,7 @@ function AdminDashboard() {
               </p>
 
               <label>Update Status:</label>
+
               <select
                 value={report.status}
                 onChange={(e) =>
@@ -391,18 +428,24 @@ function AdminDashboard() {
 
               <div className="collection-schedule-controls">
                 <h5>Collection Schedule</h5>
+
                 {report.collectionScheduledAt && (
                   <p>
-                    Current schedule: {formatFeedbackDate(report.collectionScheduledAt)}
+                    Current schedule:{' '}
+                    {formatFeedbackDate(report.collectionScheduledAt)}
                   </p>
                 )}
+
                 {report.status === 'Collected' ? (
-                  <p>Scheduling is unavailable for collected reports.</p>
+                  <p>
+                    Scheduling is unavailable for collected reports.
+                  </p>
                 ) : (
                   <>
                     <label htmlFor={`collection-schedule-${report._id}`}>
                       Collection date and time
                     </label>
+
                     <input
                       id={`collection-schedule-${report._id}`}
                       type="datetime-local"
@@ -413,9 +456,13 @@ function AdminDashboard() {
                         ?? formatDateTimeLocal(report.collectionScheduledAt)
                       }
                       onChange={(event) =>
-                        handleScheduleChange(report._id, event.target.value)
+                        handleScheduleChange(
+                          report._id,
+                          event.target.value
+                        )
                       }
                     />
+
                     <button
                       type="button"
                       className="schedule-save-button"
@@ -428,15 +475,24 @@ function AdminDashboard() {
                           ? 'Update Schedule'
                           : 'Schedule Collection'}
                     </button>
+
                     {savingScheduleId === report._id && (
-                      <p className="schedule-feedback schedule-feedback-saving" role="status">
+                      <p
+                        className="schedule-feedback schedule-feedback-saving"
+                        role="status"
+                      >
                         Saving collection schedule...
                       </p>
                     )}
+
                     {scheduleFeedback[report._id] && (
                       <p
                         className={`schedule-feedback schedule-feedback-${scheduleFeedback[report._id].type}`}
-                        role={scheduleFeedback[report._id].type === 'error' ? 'alert' : 'status'}
+                        role={
+                          scheduleFeedback[report._id].type === 'error'
+                            ? 'alert'
+                            : 'status'
+                        }
                       >
                         {scheduleFeedback[report._id].message}
                       </p>
@@ -457,17 +513,28 @@ function AdminDashboard() {
         </div>
       </div>
 
-      <section className="feedback-section" aria-labelledby="admin-feedback-heading">
-        <h3 id="admin-feedback-heading">User Collection Feedback</h3>
+      <section
+        className="feedback-section"
+        aria-labelledby="admin-feedback-heading"
+      >
+        <h3 id="admin-feedback-heading">
+          User Collection Feedback
+        </h3>
 
         {feedbackError && (
-          <p className="error-message" role="alert">{feedbackError}</p>
+          <p className="error-message" role="alert">
+            {feedbackError}
+          </p>
         )}
 
         {feedbackLoading ? (
-          <p className="loading-message">Loading user feedback...</p>
+          <p className="loading-message">
+            Loading user feedback...
+          </p>
         ) : feedbackError ? null : feedbacks.length === 0 ? (
-          <p className="empty-admin-reports">No user feedback available yet.</p>
+          <p className="empty-admin-reports">
+            No user feedback available yet.
+          </p>
         ) : (
           <div className="admin-feedback-table-wrapper">
             <table className="admin-feedback-table">
@@ -480,24 +547,39 @@ function AdminDashboard() {
                   <th scope="col">Submitted</th>
                 </tr>
               </thead>
+
               <tbody>
                 {feedbacks.map((feedback) => (
                   <tr key={feedback._id}>
-                    <td>{feedback.submittedBy?.name || 'Unknown user'}</td>
-                    <td>{feedback.report?.area || 'Report unavailable'}</td>
+                    <td>
+                      {feedback.submittedBy?.name || 'Unknown user'}
+                    </td>
+
+                    <td>
+                      {feedback.report?.area || 'Report unavailable'}
+                    </td>
+
                     <td>
                       <span
                         className="admin-feedback-rating"
                         aria-label={`${feedback.rating} out of 5 stars`}
                       >
                         <span aria-hidden="true">
-                          {'★'.repeat(feedback.rating)}{'☆'.repeat(5 - feedback.rating)}
+                          {'★'.repeat(feedback.rating)}
+                          {'☆'.repeat(5 - feedback.rating)}
                         </span>
+
                         <span>{feedback.rating}/5</span>
                       </span>
                     </td>
-                    <td className="admin-feedback-comment">{feedback.comment}</td>
-                    <td>{formatFeedbackDate(feedback.createdAt)}</td>
+
+                    <td className="admin-feedback-comment">
+                      {feedback.comment}
+                    </td>
+
+                    <td>
+                      {formatFeedbackDate(feedback.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

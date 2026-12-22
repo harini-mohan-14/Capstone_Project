@@ -33,13 +33,22 @@ function MyReports() {
     const loadReports = async () => {
       try {
         const token = sessionStorage.getItem('token');
-        const response = await fetch('http://localhost:5000/api/reports/my', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+
+        const response = await fetch(
+          'https://smart-waste-backend-l5us.onrender.com/api/reports/my',
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+
         const data = await response.json();
 
         if (!response.ok) {
-          if (active) setError(data.message || 'Unable to load reports');
+          if (active) {
+            setError(data.message || 'Unable to load reports');
+          }
           return;
         }
 
@@ -60,12 +69,14 @@ function MyReports() {
 
   const handleEditClick = (report) => {
     setEditingId(report._id);
+
     setEditForm({
       area: report.area,
       landmark: report.landmark,
       description: report.description,
       wasteType: report.wasteType
     });
+
     setError('');
   };
 
@@ -84,7 +95,7 @@ function MyReports() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `http://localhost:5000/api/reports/my/${editingId}`,
+        `https://smart-waste-backend-l5us.onrender.com/api/reports/my/${editingId}`,
         {
           method: 'PUT',
           headers: {
@@ -127,10 +138,12 @@ function MyReports() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `http://localhost:5000/api/reports/my/${id}`,
+        `https://smart-waste-backend-l5us.onrender.com/api/reports/my/${id}`,
         {
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` }
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
         }
       );
 
@@ -159,8 +172,13 @@ function MyReports() {
         <p>View and manage your submitted garbage reports.</p>
       </div>
 
-      {loading && <p className="loading-message">Loading reports...</p>}
-      {error && <p className="error-message">{error}</p>}
+      {loading && (
+        <p className="loading-message">Loading reports...</p>
+      )}
+
+      {error && (
+        <p className="error-message">{error}</p>
+      )}
 
       {!loading && reports.length === 0 && (
         <div className="empty-reports">
@@ -175,18 +193,31 @@ function MyReports() {
           <div className="report-card" key={report._id}>
             <div className="report-card-heading">
               <h3>{report.area}</h3>
-              <span className={`status ${report.status.toLowerCase().replace(' ', '-')}`}>
+
+              <span
+                className={`status ${report.status.toLowerCase().replace(' ', '-')}`}
+              >
                 {report.status}
               </span>
             </div>
 
-            <p><strong>Landmark:</strong> {report.landmark}</p>
-            <p><strong>Description:</strong> {report.description}</p>
-            <p><strong>Waste Type:</strong> {report.wasteType}</p>
+            <p>
+              <strong>Landmark:</strong> {report.landmark}
+            </p>
+
+            <p>
+              <strong>Description:</strong> {report.description}
+            </p>
+
+            <p>
+              <strong>Waste Type:</strong> {report.wasteType}
+            </p>
+
             <p>
               <strong>Date:</strong>{' '}
               {new Date(report.date).toLocaleDateString()}
             </p>
+
             {report.collectionScheduledAt && (
               <p className="collection-schedule-notice" role="status">
                 Your waste collection is scheduled for{' '}
@@ -215,7 +246,10 @@ function MyReports() {
             )}
 
             {editingId === report._id && (
-              <form className="edit-report-form" onSubmit={handleUpdate}>
+              <form
+                className="edit-report-form"
+                onSubmit={handleUpdate}
+              >
                 <h3>Edit Waste Report</h3>
 
                 <label>Area</label>
