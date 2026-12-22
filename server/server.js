@@ -17,9 +17,6 @@ app.use(cors({ origin: clientOrigin }));
 // Middleware to read JSON data
 app.use(express.json());
 
-// Connect MongoDB
-connectDB();
-
 // Import Authentication Routes
 const authRoutes = require('./routes/authRoutes');
 
@@ -37,10 +34,35 @@ app.get('/', (req, res) => {
   res.send('Smart Waste Management Backend is Running!');
 });
 
-// Server Port
-const PORT = process.env.PORT || 5000;
+app.use((error, req, res, next) => {
+  const status = Number.isInteger(error.status) &&
+    error.status >= 400 &&
+    error.status < 500
+    ? error.status
+    : 500;
+  const errorType = error instanceof Error ? error.name : 'UnknownError';
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.error(`Unhandled request error (${errorType})`);
+  return res.status(status).json({
+    message: status < 500 ? 'Invalid request' : 'Internal server error'
+  });
 });
+
+// Server Port
+const PORT = process.env.PORT ? Number(process.env.PORT) : 5000;
+
+const startServer = async () => {
+  try {
+    await connectDB();
+  } catch {
+    console.error('MongoDB connection failed. Server did not start.');
+    process.exit(1);
+    return;
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+};
+
+startServer();

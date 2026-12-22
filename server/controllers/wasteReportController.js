@@ -1,6 +1,7 @@
 
 const mongoose = require('mongoose');
 const WasteReport = require('../models/wasteReportModel');
+const handleControllerError = require('../utils/controllerError');
 
 const allowedWasteTypes = [
   'Household',
@@ -62,9 +63,7 @@ const createReport = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Create waste report');
   }
 };
 
@@ -81,9 +80,7 @@ const getMyReports = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Get user reports');
   }
 };
 
@@ -106,9 +103,7 @@ const getAllReports = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Get all reports');
   }
 };
 
@@ -165,9 +160,7 @@ const scheduleReportCollection = async (req, res) => {
       report: updatedReport
     });
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Schedule report collection');
   }
 };
 
@@ -253,9 +246,7 @@ const updateMyReport = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Update user report');
   }
 };
 
@@ -304,9 +295,7 @@ const updateReportStatus = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Update report status');
   }
 };
 
@@ -343,9 +332,7 @@ const deleteMyReport = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Delete user report');
   }
 };
 
@@ -373,9 +360,7 @@ const deleteReport = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Delete report');
   }
 };
 

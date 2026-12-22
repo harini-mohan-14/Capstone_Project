@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const CollectionFeedback = require('../models/collectionFeedbackModel');
 const WasteReport = require('../models/wasteReportModel');
+const handleControllerError = require('../utils/controllerError');
 
 const getAllFeedback = async (req, res) => {
   try {
@@ -11,7 +12,7 @@ const getAllFeedback = async (req, res) => {
 
     res.status(200).json({ feedbacks });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return handleControllerError(res, error, 'Get all collection feedback');
   }
 };
 
@@ -23,7 +24,7 @@ const getMyFeedback = async (req, res) => {
 
     res.status(200).json({ feedbacks });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return handleControllerError(res, error, 'Get user collection feedback');
   }
 };
 
@@ -78,7 +79,7 @@ const createCollectionFeedback = async (req, res) => {
       });
     }
 
-    res.status(500).json({ message: error.message });
+    return handleControllerError(res, error, 'Create collection feedback');
   }
 };
 

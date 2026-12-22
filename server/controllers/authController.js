@@ -2,6 +2,7 @@
 const User = require('../models/userModel');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const handleControllerError = require('../utils/controllerError');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -80,9 +81,7 @@ const registerUser = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Register user');
   }
 };
 
@@ -146,9 +145,7 @@ const loginUser = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
+    return handleControllerError(res, error, 'Login user');
   }
 };
 
