@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { apiUrl } from '../lib/api';
 import './SidebarPages.css';
 
 const reportStatuses = ['Reported', 'In Progress', 'Collected'];
@@ -54,8 +55,8 @@ function SidebarPages({ page }) {
 
       try {
         const endpoint = role === 'admin'
-          ? 'http://localhost:5000/api/reports'
-          : 'http://localhost:5000/api/reports/my';
+          ? apiUrl('reports')
+          : apiUrl('reports/my');
         const response = await fetch(endpoint, {
           headers: {
             Authorization: `Bearer ${sessionStorage.getItem('token')}`

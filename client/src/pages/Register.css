@@ -5,14 +5,18 @@
   justify-content: center;
   align-items: center;
   padding: 40px 20px;
-  background: #F6FAF6;
+  background: linear-gradient(
+    135deg,
+    rgba(239, 250, 241, 0.45),
+    rgba(255, 255, 255, 0.45)
+  );
 }
 
 .register-form {
   width: 100%;
   max-width: 440px;
   padding: 38px;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.94);
   border-radius: 14px;
   border: 1px solid #DCE9DF;
   box-shadow: 0 8px 28px rgba(23, 107, 56, 0.09);

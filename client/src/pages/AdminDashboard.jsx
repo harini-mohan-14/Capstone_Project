@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { apiUrl } from '../lib/api';
 import './AdminDashboard.css';
 
 function formatFeedbackDate(value) {
@@ -42,7 +43,7 @@ function AdminDashboard() {
         const token = sessionStorage.getItem('token');
 
         const response = await fetch(
-          'https://smart-waste-backend-l5us.onrender.com/api/reports',
+          apiUrl('reports'),
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -83,7 +84,7 @@ function AdminDashboard() {
         const token = sessionStorage.getItem('token');
 
         const response = await fetch(
-          'https://smart-waste-backend-l5us.onrender.com/api/collection-feedback/admin',
+          apiUrl('collection-feedback/admin'),
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -163,7 +164,7 @@ function AdminDashboard() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `https://smart-waste-backend-l5us.onrender.com/api/reports/${report._id}/schedule`,
+        apiUrl(`reports/${report._id}/schedule`),
         {
           method: 'PATCH',
           headers: {
@@ -242,7 +243,7 @@ function AdminDashboard() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `https://smart-waste-backend-l5us.onrender.com/api/reports/${id}/status`,
+        apiUrl(`reports/${id}/status`),
         {
           method: 'PATCH',
           headers: {
@@ -283,7 +284,7 @@ function AdminDashboard() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `https://smart-waste-backend-l5us.onrender.com/api/reports/${id}`,
+        apiUrl(`reports/${id}`),
         {
           method: 'DELETE',
           headers: {

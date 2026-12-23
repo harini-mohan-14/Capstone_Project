@@ -89,10 +89,12 @@ cd server
 npm install
 ```
 
-Create a `.env` file inside the server folder with these variable names:
+Copy `server/.env.example` to `server/.env.local` and set a private local `JWT_SECRET`. Local startup loads `.env.local` by default; the existing `.env` is left untouched. Keep environment files out of Git. The development template points to `mongodb://127.0.0.1:27017/smart_waste_demo`; do not point local testing at production data.
 
 ```env
 PORT=5000
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 ```
@@ -100,7 +102,7 @@ JWT_SECRET=your_jwt_secret
 Start the backend:
 
 ```bash
-node server.js
+npm start
 ```
 
 Backend URL:
@@ -124,6 +126,8 @@ Frontend URL:
 ```text
 http://localhost:5173
 ```
+
+The client uses `VITE_API_BASE_URL` for every API request. For local development, copy `client/.env.example` to `client/.env.local`; `/api` is proxied to the local backend.
 
 ## API Endpoints
 
@@ -167,7 +171,7 @@ The user-only Eco Hub is available from the navigation after login. It derives 1
 
 After login, users and administrators use a responsive left-side navigation. User-only links include Submit Waste Report, My Reports, and Feedback; Dashboard routes to the existing home page for users and the existing Admin Dashboard for administrators.
 
-Report History and Waste Analytics are read-only views derived from the existing report APIs. Notifications summarize current report statuses and are not a persisted notification inbox. Profile displays the session user's account details. Collection Schedule uses the configured local schedule list; Feedback opens the existing Eco Hub feedback section. Login and registration retain the public navigation.
+Report History and Waste Analytics are read-only views derived from the existing report APIs. Notifications summarize current report statuses and are not a persisted notification inbox. Profile displays the session user's account details. Collection Schedule shows report schedules from the API; users see their own scheduled reports and administrators can view schedules across the system. The Eco Hub calendar combines those user-specific report schedules with the configured local schedule list. Feedback opens the existing Eco Hub feedback section. Login and registration retain the public navigation.
 
 Area-wise schedules are configured in `client/src/data/collectionSchedules.js`. Add entries with this shape:
 
@@ -180,7 +184,7 @@ Area-wise schedules are configured in `client/src/data/collectionSchedules.js`. 
 }
 ```
 
-Only verified local collection schedules should be added; the schedule list is empty until area data is supplied.
+Only verified local collection schedules should be added; this optional static schedule list is empty until area data is supplied. Admin-assigned report schedules also appear in the Eco Hub calendar.
 
 ## Test Login Accounts
 
@@ -267,37 +271,30 @@ The following screenshots show the main pages of the Smart Waste Management Syst
 3. My Reports Page – `screenshots/my-reports.png`
 4. Admin Dashboard – `screenshots/admin-dashboard.png`
 
-## Testing Results
+## Validation
 
-### Frontend Checks
+Run these checks from the corresponding folders:
 
-- ESLint (`npm run lint`): Passed.
-- Production build (`npm run build`): Passed.
+```bash
+# client
+npm run lint
+npm run build
 
-### Manual Backend and API Checks
+# server
+npm test
+```
 
-The following checks were performed manually using Postman:
+Registration, login, report creation, and report history require a reachable backend and a non-production test database for end-to-end testing.
 
-- MongoDB health check: Passed.
-- User registration and login: Passed.
-- bcrypt password hashing and JWT authentication: Passed.
-- User waste-report create, view, update, and delete (CRUD): Passed.
-- User report ownership and access restrictions: Passed.
-- Input validation and error handling: Passed.
-- Admin login: Passed (HTTP 200).
-- Admin view-all and status-filter APIs: Passed (HTTP 200).
-- Admin report status update and delete APIs: Passed (HTTP 200).
-- User attempts to access Admin-only endpoints: Denied (HTTP 403).
+## Deployment Preparation
 
-### Backend Automated Tests
+The repository includes `client/vercel.json` for client-side route refreshes, `render.yaml` for a separate Render demo backend, and safe `.env.example` templates. The Render blueprint disables automatic deploys and requires `MONGO_URI` and `CLIENT_URL` to be supplied privately.
 
-Backend automated tests are not configured in this project.
+To protect the existing live deployment:
 
-## Deployment Status
+1. Review the changes, then create and push a separate branch (for example `demo-repair`) to the existing GitHub repository. Do not merge it into the production branch yet.
+2. Deploy that branch as a Vercel Preview, or create a separate Vercel project connected to the same repository and branch. Use `client` as the root directory, `npm run build` as the build command, and `dist` as the output directory. Set `VITE_API_BASE_URL` to the demo backend URL ending in `/api`.
+3. Create a separate Render web service from the repository's `render.yaml` (root directory `server`). Set `MONGO_URI` to an isolated demo database, and `CLIENT_URL` to the exact Vercel preview origin. The blueprint has `autoDeploy: false`; deploy manually after reviewing the environment values.
+4. Verify the Render root health endpoint and the Vercel frontend, then exercise registration, login, report submission, and report history using demo accounts/data. Only promote changes after review and explicit approval.
 
-The application currently runs locally:
-
-- Frontend: `http://localhost:5173`
-- Backend: `http://localhost:5000`
-
-MongoDB Atlas connectivity and production hosting remain unverified. Live deployment is pending.
+Never use production MongoDB credentials for staging or test flows, and do not commit real `.env` files or secrets.

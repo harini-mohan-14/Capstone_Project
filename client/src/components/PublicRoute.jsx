@@ -5,20 +5,38 @@ function PublicRoute({ children }) {
   const storedUser = sessionStorage.getItem('user');
 
   if (!token || !storedUser) {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
     return children;
   }
 
-  let isStoredUserValid = false;
+  let user;
 
   try {
-    JSON.parse(storedUser);
-    isStoredUserValid = true;
+    user = JSON.parse(storedUser);
   } catch {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
+    return children;
   }
 
-  return isStoredUserValid ? <Navigate to="/" replace /> : children;
+  if (
+    !user ||
+    typeof user !== 'object' ||
+    Array.isArray(user) ||
+    !['user', 'admin'].includes(user.role)
+  ) {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    return children;
+  }
+
+  return (
+    <Navigate
+      to={user.role === 'admin' ? '/admin-dashboard' : '/'}
+      replace
+    />
+  );
 }
 
 export default PublicRoute; 

@@ -7,9 +7,9 @@ const handleControllerError = require('../utils/controllerError');
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Generate JWT Token
-const generateToken = (id) => {
+const generateToken = (id, role) => {
   return jwt.sign(
-    { id },
+    { id, role },
     process.env.JWT_SECRET,
     { expiresIn: '7d' }
   );
@@ -71,7 +71,7 @@ const registerUser = async (req, res) => {
 
     res.status(201).json({
       message: 'User registered successfully',
-      token: generateToken(user._id),
+      token: generateToken(user._id, user.role),
       user: {
         id: user._id,
         name: user.name,
@@ -135,7 +135,7 @@ const loginUser = async (req, res) => {
     // Successful login
     res.status(200).json({
       message: 'Login successful',
-      token: generateToken(user._id),
+      token: generateToken(user._id, user.role),
       user: {
         id: user._id,
         name: user.name,

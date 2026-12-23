@@ -1,6 +1,7 @@
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
 
 # Credential files and private keys
 *credential*
@@ -44,6 +45,7 @@ pnpm-debug.log*
 
 # Local editor and operating system files
 *.local
+Smart_Waste_Management-pre-repair-backup-*.zip
 .vscode/*
 !.vscode/extensions.json
 .idea/

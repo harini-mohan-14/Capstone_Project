@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiUrl } from '../lib/api';
 import './Login.css';
 
 function Login() {
@@ -34,7 +35,7 @@ function Login() {
       setLoading(true);
 
       const response = await fetch(
-        'https://smart-waste-backend-l5us.onrender.com/api/auth/login',
+        apiUrl('auth/login'),
         {
           method: 'POST',
           headers: {
@@ -53,7 +54,10 @@ function Login() {
       sessionStorage.setItem('token', data.token);
       sessionStorage.setItem('user', JSON.stringify(data.user));
 
-      navigate('/', { replace: true });
+      navigate(
+        data.user.role === 'admin' ? '/admin-dashboard' : '/',
+        { replace: true }
+      );
 
     } catch (err) {
       setError(err.message || 'Something went wrong');
