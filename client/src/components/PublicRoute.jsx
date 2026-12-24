@@ -1,24 +1,23 @@
 import { Navigate } from 'react-router-dom';
+import {
+  clearStoredSession,
+  getValidSessionUser
+} from '../lib/session';
 
 function PublicRoute({ children }) {
-  const token = sessionStorage.getItem('token');
-  const storedUser = sessionStorage.getItem('user');
+  const user = getValidSessionUser();
 
-  if (!token || !storedUser) {
+  if (!user) {
+    clearStoredSession();
     return children;
   }
 
-  let isStoredUserValid = false;
-
-  try {
-    JSON.parse(storedUser);
-    isStoredUserValid = true;
-  } catch {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
-  }
-
-  return isStoredUserValid ? <Navigate to="/" replace /> : children;
+  return (
+    <Navigate
+      to={user.role === 'admin' ? '/admin-dashboard' : '/'}
+      replace
+    />
+  );
 }
 
-export default PublicRoute; 
+export default PublicRoute;

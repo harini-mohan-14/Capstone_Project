@@ -1,9 +1,10 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiUrl } from '../lib/api';
 import './Login.css';
 
-function Login() {
+function Login({ adminMode = false }) {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -34,7 +35,7 @@ function Login() {
       setLoading(true);
 
       const response = await fetch(
-        'https://smart-waste-backend-l5us.onrender.com/api/auth/login',
+        apiUrl(adminMode ? 'auth/admin/login' : 'auth/login'),
         {
           method: 'POST',
           headers: {
@@ -50,10 +51,15 @@ function Login() {
         throw new Error(data.message || 'Login failed');
       }
 
+      const expectedRole = adminMode ? 'admin' : 'user';
+      if (data.user?.role !== expectedRole) {
+        throw new Error('Invalid email or password');
+      }
+
       sessionStorage.setItem('token', data.token);
       sessionStorage.setItem('user', JSON.stringify(data.user));
 
-      navigate('/', { replace: true });
+      navigate(adminMode ? '/admin-dashboard' : '/', { replace: true });
 
     } catch (err) {
       setError(err.message || 'Something went wrong');
@@ -70,10 +76,12 @@ function Login() {
           ♻️
         </div>
 
-        <h2>Welcome Back</h2>
+        <h2>{adminMode ? 'Admin Login' : 'Welcome Back'}</h2>
 
         <p className="login-subtitle">
-          Login to your Smart Waste Management account
+          {adminMode
+            ? 'Sign in to manage waste reports'
+            : 'Login to your Smart Waste Management account'}
         </p>
 
         {error && (
@@ -116,11 +124,23 @@ function Login() {
 
         </form>
 
-        <p className="register-link">
-          Don't have an account?{' '}
-          <Link to="/register">
-            Register
+        {!adminMode && (
+          <Link to="/admin-login" className="admin-login-link">
+            Admin Login
           </Link>
+        )}
+
+        <p className="register-link">
+          {adminMode ? (
+            <>
+              Need a user account? <Link to="/login">User Login</Link>
+            </>
+          ) : (
+            <>
+              Don&apos;t have an account?{' '}
+              <Link to="/register">Register</Link>
+            </>
+          )}
         </p>
 
       </div>

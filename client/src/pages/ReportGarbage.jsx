@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { apiUrl } from '../lib/api';
 import './ReportGarbage.css';
 
 function ReportGarbage() {
@@ -18,7 +19,7 @@ function ReportGarbage() {
     const token = sessionStorage.getItem('token');
 
     try {
-      const response = await fetch('https://smart-waste-backend-l5us.onrender.com/api/reports', {
+      const response = await fetch(apiUrl('reports'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

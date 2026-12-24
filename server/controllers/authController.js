@@ -7,9 +7,9 @@ const handleControllerError = require('../utils/controllerError');
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Generate JWT Token
-const generateToken = (id) => {
+const generateToken = (id, role) => {
   return jwt.sign(
-    { id },
+    { id, role },
     process.env.JWT_SECRET,
     { expiresIn: '7d' }
   );
@@ -71,7 +71,7 @@ const registerUser = async (req, res) => {
 
     res.status(201).json({
       message: 'User registered successfully',
-      token: generateToken(user._id),
+      token: generateToken(user._id, user.role),
       user: {
         id: user._id,
         name: user.name,
@@ -85,8 +85,7 @@ const registerUser = async (req, res) => {
   }
 };
 
-// Login User
-const loginUser = async (req, res) => {
+const authenticateUser = async (req, res, requiredRole = null) => {
   try {
     const { email, password } = req.body;
 
@@ -132,10 +131,16 @@ const loginUser = async (req, res) => {
       });
     }
 
+    if (requiredRole && user.role !== requiredRole) {
+      return res.status(401).json({
+        message: 'Invalid email or password'
+      });
+    }
+
     // Successful login
     res.status(200).json({
       message: 'Login successful',
-      token: generateToken(user._id),
+      token: generateToken(user._id, user.role),
       user: {
         id: user._id,
         name: user.name,
@@ -145,13 +150,24 @@ const loginUser = async (req, res) => {
     });
 
   } catch (error) {
-    return handleControllerError(res, error, 'Login user');
+    return handleControllerError(
+      res,
+      error,
+      requiredRole === 'admin' ? 'Admin login' : 'Login user'
+    );
   }
 };
+
+// Login User
+const loginUser = (req, res) => authenticateUser(req, res, 'user');
+
+// Admin login accepts only accounts already assigned the admin role.
+const loginAdmin = (req, res) => authenticateUser(req, res, 'admin');
 
 // Export functions
 module.exports = {
   registerUser,
   loginUser,
+  loginAdmin,
   generateToken
 };

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { apiUrl } from '../lib/api';
 import './AdminDashboard.css';
 
 function formatFeedbackDate(value) {
@@ -24,6 +25,9 @@ function formatDateTimeLocal(value) {
 
 function AdminDashboard() {
   const [reports, setReports] = useState([]);
+  const [dashboardStats, setDashboardStats] = useState(null);
+  const [statsError, setStatsError] = useState('');
+  const [statsLoading, setStatsLoading] = useState(true);
   const [filter, setFilter] = useState('All');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -42,7 +46,7 @@ function AdminDashboard() {
         const token = sessionStorage.getItem('token');
 
         const response = await fetch(
-          'https://smart-waste-backend-l5us.onrender.com/api/reports',
+          apiUrl('reports'),
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -78,12 +82,50 @@ function AdminDashboard() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+
+    const loadDashboardStats = async () => {
+      try {
+        const token = sessionStorage.getItem('token');
+        const response = await fetch(apiUrl('admin/dashboard'), {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          if (active) {
+            setStatsError(data.message || 'Unable to load dashboard totals');
+          }
+          return;
+        }
+
+        if (active) {
+          setDashboardStats(data.stats);
+          setStatsError('');
+        }
+      } catch {
+        if (active) setStatsError('Unable to connect to server');
+      } finally {
+        if (active) setStatsLoading(false);
+      }
+    };
+
+    void loadDashboardStats();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const fetchFeedback = async () => {
       try {
         const token = sessionStorage.getItem('token');
 
         const response = await fetch(
-          'https://smart-waste-backend-l5us.onrender.com/api/collection-feedback/admin',
+          apiUrl('collection-feedback/admin'),
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -163,7 +205,7 @@ function AdminDashboard() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `https://smart-waste-backend-l5us.onrender.com/api/reports/${report._id}/schedule`,
+        apiUrl(`reports/${report._id}/schedule`),
         {
           method: 'PATCH',
           headers: {
@@ -242,7 +284,7 @@ function AdminDashboard() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `https://smart-waste-backend-l5us.onrender.com/api/reports/${id}/status`,
+        apiUrl(`reports/${id}/status`),
         {
           method: 'PATCH',
           headers: {
@@ -260,6 +302,7 @@ function AdminDashboard() {
         return;
       }
 
+      const previousReport = reports.find((report) => report._id === id);
       setReports((previousReports) =>
         previousReports.map((report) =>
           report._id === id
@@ -267,6 +310,18 @@ function AdminDashboard() {
             : report
         )
       );
+
+      if (previousReport && previousReport.status !== status) {
+        const wasCompleted = previousReport.status === 'Collected';
+        const isCompleted = status === 'Collected';
+        setDashboardStats((previousStats) => previousStats && ({
+          ...previousStats,
+          pendingReports: previousStats.pendingReports +
+            Number(wasCompleted) - Number(isCompleted),
+          completedReports: previousStats.completedReports +
+            Number(isCompleted) - Number(wasCompleted)
+        }));
+      }
 
       setError('');
     } catch {
@@ -283,7 +338,7 @@ function AdminDashboard() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `https://smart-waste-backend-l5us.onrender.com/api/reports/${id}`,
+        apiUrl(`reports/${id}`),
         {
           method: 'DELETE',
           headers: {
@@ -299,9 +354,26 @@ function AdminDashboard() {
         return;
       }
 
+      const deletedReport = reports.find((report) => report._id === id);
       setReports((previousReports) =>
         previousReports.filter((report) => report._id !== id)
       );
+
+      if (deletedReport) {
+        const wasCompleted = deletedReport.status === 'Collected';
+        setDashboardStats((previousStats) => previousStats && ({
+          ...previousStats,
+          totalReports: Math.max(0, previousStats.totalReports - 1),
+          pendingReports: Math.max(
+            0,
+            previousStats.pendingReports - Number(!wasCompleted)
+          ),
+          completedReports: Math.max(
+            0,
+            previousStats.completedReports - Number(wasCompleted)
+          )
+        }));
+      }
 
       setError('');
     } catch {
@@ -314,8 +386,8 @@ function AdminDashboard() {
       ? reports
       : reports.filter((report) => report.status === filter);
 
-  const countByStatus = (status) =>
-    reports.filter((report) => report.status === status).length;
+  const dashboardCount = (value) =>
+    statsLoading ? '…' : (Number.isInteger(value) ? value : '—');
 
   return (
     <div className="admin-dashboard">
@@ -326,30 +398,31 @@ function AdminDashboard() {
       </div>
 
       {error && <p className="error-message">{error}</p>}
+      {statsError && <p className="error-message" role="alert">{statsError}</p>}
 
       <div className="dashboard-cards">
         <div className="dashboard-card total-card">
+          <span>👥</span>
+          <h3>Total Registered Users</h3>
+          <p>{dashboardCount(dashboardStats?.totalUsers)}</p>
+        </div>
+
+        <div className="dashboard-card total-card">
           <span>📋</span>
           <h3>Total Reports</h3>
-          <p>{reports.length}</p>
+          <p>{dashboardCount(dashboardStats?.totalReports)}</p>
         </div>
 
         <div className="dashboard-card reported-card">
-          <span>📝</span>
-          <h3>Reported</h3>
-          <p>{countByStatus('Reported')}</p>
-        </div>
-
-        <div className="dashboard-card progress-card">
-          <span>🚛</span>
-          <h3>In Progress</h3>
-          <p>{countByStatus('In Progress')}</p>
+          <span>⏳</span>
+          <h3>Pending Reports</h3>
+          <p>{dashboardCount(dashboardStats?.pendingReports)}</p>
         </div>
 
         <div className="dashboard-card collected-card">
           <span>✅</span>
-          <h3>Collected</h3>
-          <p>{countByStatus('Collected')}</p>
+          <h3>Completed Reports</h3>
+          <p>{dashboardCount(dashboardStats?.completedReports)}</p>
         </div>
       </div>
 

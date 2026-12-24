@@ -4,30 +4,28 @@ const User = require('../models/userModel');
 
 // Protect routes - Verify logged-in user
 const protect = async (req, res, next) => {
+  const authorization = req.headers.authorization;
+  const token = authorization?.startsWith('Bearer ')
+    ? authorization.slice('Bearer '.length)
+    : null;
+
+  if (!token) {
+    return res.status(401).json({
+      message: 'Not authorized, no token provided'
+    });
+  }
+
+  let decoded;
+
   try {
-    let token;
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return res.status(401).json({
+      message: 'Not authorized, invalid token'
+    });
+  }
 
-    // Check Authorization header
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith('Bearer ')
-    ) {
-      token = req.headers.authorization.split(' ')[1];
-    }
-
-    if (!token) {
-      return res.status(401).json({
-        message: 'Not authorized, no token provided'
-      });
-    }
-
-    // Verify JWT token
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
-
-    // Find user from database
+  try {
     req.user = await User.findById(decoded.id).select('-password');
 
     if (!req.user) {
@@ -36,12 +34,9 @@ const protect = async (req, res, next) => {
       });
     }
 
-    next();
-
+    return next();
   } catch (error) {
-    return res.status(401).json({
-      message: 'Not authorized, invalid token'
-    });
+    return next(error);
   }
 };
 

@@ -1,26 +1,25 @@
 
 import { Navigate } from 'react-router-dom';
+import {
+  clearStoredSession,
+  getValidSessionUser
+} from '../lib/session';
 
 function ProtectedRoute({ children, allowedRole }) {
-  const token = sessionStorage.getItem('token');
-  const storedUser = sessionStorage.getItem('user');
+  const user = getValidSessionUser();
 
-  if (!token || !storedUser) {
-    return <Navigate to="/login" replace />;
-  }
-
-  let user;
-
-  try {
-    user = JSON.parse(storedUser);
-  } catch {
-    sessionStorage.removeItem('token');
-    sessionStorage.removeItem('user');
+  if (!user) {
+    clearStoredSession();
     return <Navigate to="/login" replace />;
   }
 
   if (allowedRole && user.role !== allowedRole) {
-    return <Navigate to="/" replace />;
+    return (
+      <Navigate
+        to={user.role === 'admin' ? '/admin-dashboard' : '/'}
+        replace
+      />
+    );
   }
 
   return children;

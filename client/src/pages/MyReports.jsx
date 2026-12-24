@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { apiUrl } from '../lib/api';
 import './MyReports.css';
 
 function formatScheduledDateTime(value) {
@@ -35,7 +36,7 @@ function MyReports() {
         const token = sessionStorage.getItem('token');
 
         const response = await fetch(
-          'https://smart-waste-backend-l5us.onrender.com/api/reports/my',
+          apiUrl('reports/my'),
           {
             headers: {
               Authorization: `Bearer ${token}`
@@ -95,7 +96,7 @@ function MyReports() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `https://smart-waste-backend-l5us.onrender.com/api/reports/my/${editingId}`,
+        apiUrl(`reports/my/${editingId}`),
         {
           method: 'PUT',
           headers: {
@@ -138,7 +139,7 @@ function MyReports() {
       const token = sessionStorage.getItem('token');
 
       const response = await fetch(
-        `https://smart-waste-backend-l5us.onrender.com/api/reports/my/${id}`,
+        apiUrl(`reports/my/${id}`),
         {
           method: 'DELETE',
           headers: {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import collectionSchedules from '../data/collectionSchedules';
+import { apiUrl } from '../lib/api';
 import './EcoHub.css';
 
 const POINTS_PER_COLLECTION = 10;
@@ -75,10 +76,10 @@ function EcoHub() {
 
       try {
         const [reportsResponse, feedbackResponse] = await Promise.all([
-          fetch('http://localhost:5000/api/reports/my', {
+          fetch(apiUrl('reports/my'), {
             headers: { Authorization: `Bearer ${token}` }
           }),
-          fetch('http://localhost:5000/api/collection-feedback/mine', {
+          fetch(apiUrl('collection-feedback/mine'), {
             headers: { Authorization: `Bearer ${token}` }
           })
         ]);
@@ -137,14 +138,39 @@ function EcoHub() {
 
   const totalPoints = earnedReports.length * POINTS_PER_COLLECTION;
 
+  const scheduleEntries = useMemo(() => {
+    const reportSchedules = reports
+      .filter((report) => report.collectionScheduledAt)
+      .map((report) => {
+        const scheduledAt = new Date(report.collectionScheduledAt);
+
+        return {
+          area: report.area,
+          day: scheduledAt.toLocaleDateString(undefined, {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          }),
+          time: scheduledAt.toLocaleTimeString(undefined, {
+            hour: 'numeric',
+            minute: '2-digit'
+          }),
+          wasteTypes: report.wasteType ? [report.wasteType] : []
+        };
+      });
+
+    return [...collectionSchedules, ...reportSchedules];
+  }, [reports]);
+
   const scheduleAreas = useMemo(
-    () => [...new Set(collectionSchedules.map((schedule) => schedule.area))],
-    []
+    () => [...new Set(scheduleEntries.map((schedule) => schedule.area))],
+    [scheduleEntries]
   );
 
   const visibleSchedules = selectedArea
-    ? collectionSchedules.filter((schedule) => schedule.area === selectedArea)
-    : collectionSchedules;
+    ? scheduleEntries.filter((schedule) => schedule.area === selectedArea)
+    : scheduleEntries;
 
   const handleAnswerChange = (questionIndex, value) => {
     setAnswers((previousAnswers) =>
@@ -184,7 +210,7 @@ function EcoHub() {
 
     try {
       const response = await fetch(
-        'http://localhost:5000/api/collection-feedback',
+        apiUrl('collection-feedback'),
         {
           method: 'POST',
           headers: {
@@ -324,7 +350,9 @@ function EcoHub() {
             <h2 id="calendar-heading">Waste Collection Calendar</h2>
           </div>
         </div>
-        {scheduleAreas.length > 0 ? (
+        {loading && scheduleEntries.length === 0 ? (
+          <p className="eco-empty-state">Loading collection schedules...</p>
+        ) : scheduleAreas.length > 0 ? (
           <>
             <label className="eco-field-label" htmlFor="schedule-area">Choose your area</label>
             <select
