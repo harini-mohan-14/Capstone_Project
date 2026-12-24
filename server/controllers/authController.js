@@ -85,8 +85,7 @@ const registerUser = async (req, res) => {
   }
 };
 
-// Login User
-const loginUser = async (req, res) => {
+const authenticateUser = async (req, res, requiredRole = null) => {
   try {
     const { email, password } = req.body;
 
@@ -132,6 +131,12 @@ const loginUser = async (req, res) => {
       });
     }
 
+    if (requiredRole && user.role !== requiredRole) {
+      return res.status(401).json({
+        message: 'Invalid email or password'
+      });
+    }
+
     // Successful login
     res.status(200).json({
       message: 'Login successful',
@@ -145,13 +150,24 @@ const loginUser = async (req, res) => {
     });
 
   } catch (error) {
-    return handleControllerError(res, error, 'Login user');
+    return handleControllerError(
+      res,
+      error,
+      requiredRole === 'admin' ? 'Admin login' : 'Login user'
+    );
   }
 };
+
+// Login User
+const loginUser = (req, res) => authenticateUser(req, res, 'user');
+
+// Admin login accepts only accounts already assigned the admin role.
+const loginAdmin = (req, res) => authenticateUser(req, res, 'admin');
 
 // Export functions
 module.exports = {
   registerUser,
   loginUser,
+  loginAdmin,
   generateToken
 };

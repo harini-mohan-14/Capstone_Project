@@ -36,6 +36,7 @@ app.use(express.json());
 
 // Import Authentication Routes
 const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 // Import Waste Report Routes
 const wasteReportRoutes = require('./routes/wasteReportRoutes');
@@ -43,6 +44,7 @@ const collectionFeedbackRoutes = require('./routes/collectionFeedbackRoutes');
 
 // Use API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api/reports', wasteReportRoutes);
 app.use('/api/collection-feedback', collectionFeedbackRoutes);
 

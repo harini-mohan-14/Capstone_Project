@@ -129,6 +129,22 @@ http://localhost:5173
 
 The client uses `VITE_API_BASE_URL` for every API request. For local development, copy `client/.env.example` to `client/.env.local`; `/api` is proxied to the local backend.
 
+### Create a local demo Admin account
+
+The public registration endpoint always creates a `user`; it does not accept a role assignment. To create an Admin for the separate demo database:
+
+1. Copy `server/.env.example` to `server/.env.local` if you have not already, and set `MONGO_URI` to the isolated `smart_waste_demo` database. Keep this file local and do not copy production credentials into it.
+2. Add `ADMIN_EMAIL` and `ADMIN_PASSWORD` to `server/.env.local`. Use a unique email and a password of 12-72 UTF-8 bytes. Do not commit or share the file.
+3. From the `server` directory, run:
+
+   ```bash
+   npm run seed:admin
+   ```
+
+The script loads only `server/.env.local`, refuses to run with `NODE_ENV=production`, and verifies that the URI and connected database are both `smart_waste_demo`. Remote MongoDB connections are refused unless `ALLOW_REMOTE_DATABASE=true` is explicitly set after verifying that the URI points to an isolated demo database. Never use a production URI or run the seed command from a production deployment.
+
+The script uses the project's `bcryptjs` hash method. It creates an Admin only when no Admin account exists; reruns leave the existing Admin unchanged. If `ADMIN_EMAIL` belongs to a normal user, it stops without promoting or modifying that account. It does not update or delete existing users or reports. Admin login goes to the Admin Dashboard, and Admin APIs enforce the role on the server.
+
 ## API Endpoints
 
 ### Authentication
@@ -137,6 +153,7 @@ The client uses `VITE_API_BASE_URL` for every API request. For local development
 |---|---|---|
 | POST | `/api/auth/register` | Register a user |
 | POST | `/api/auth/login` | Login |
+| POST | `/api/auth/admin/login` | Admin-only login |
 
 ### Waste Reports
 
@@ -152,6 +169,14 @@ The client uses `VITE_API_BASE_URL` for every API request. For local development
 | DELETE | `/api/reports/:id` | Admin: delete a report |
 
 Protected endpoints require a valid JWT token.
+
+### Admin
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/admin/dashboard` | Admin-only user and report totals |
+
+Pending reports are those in `Reported` or `In Progress` status. Completed reports are those in `Collected` status. Admin report listing, status changes, scheduling, deletion, and feedback APIs remain protected by JWT authentication and the database-backed Admin role check.
 
 ### Collection Feedback
 

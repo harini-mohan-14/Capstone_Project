@@ -42,6 +42,7 @@ function PublicNavbar() {
 
       <div className="nav-links">
         <Link to="/login">Login</Link>
+        <Link to="/admin-login">Admin Login</Link>
         <Link to="/register" className="nav-register">
           Register
         </Link>
@@ -175,6 +176,15 @@ function AppRoutes() {
         element={
           <PublicRoute>
             <Login />
+          </PublicRoute>
+        }
+      />
+
+      <Route
+        path="/admin-login"
+        element={
+          <PublicRoute>
+            <Login adminMode />
           </PublicRoute>
         }
       />

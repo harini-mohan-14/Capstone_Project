@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test",
+    "seed:admin": "node scripts/seedAdmin.js",
     "start": "node server.js"
   },
   "keywords": [],
